@@ -45,8 +45,9 @@ export function resolveDataDir(cliArgs: string[] = process.argv.slice(2)): strin
     }
   }
   return (
+    process.env.TOKEN_MONITOR_DATA_DIR ||
     process.env.CONTEXT_MONITOR_DATA_DIR ||
-    path.join(os.homedir(), '.gemini', 'config', 'plugins', 'context-monitor', 'data')
+    path.join(os.homedir(), '.gemini', 'config', 'plugins', 'token-monitor', 'data')
   );
 }
 

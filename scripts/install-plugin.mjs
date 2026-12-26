@@ -10,7 +10,7 @@ const targetDir = path.join(
   '.gemini',
   'config',
   'plugins',
-  'context-monitor'
+  'token-monitor'
 );
 
 async function copyFile(src, dest) {
@@ -39,7 +39,7 @@ async function main() {
     path.join(rootDir, 'dist/ui/index.html'),
     path.join(targetDir, 'dist/ui/index.html')
   );
-  console.log(`Installed context-monitor plugin to ${targetDir}`);
+  console.log(`Installed token-monitor plugin to ${targetDir}`);
 }
 
 main().catch((err) => {

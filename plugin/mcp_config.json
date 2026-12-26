@@ -1,6 +1,6 @@
 {
   "mcpServers": {
-    "context-monitor": {
+    "token-monitor": {
       "command": "node",
       "args": [
         "${PLUGIN_ROOT}/dist/server.mjs",

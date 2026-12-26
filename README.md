@@ -1,6 +1,6 @@
-# Context Monitor
+# Token Monitor
 
-Antigravity MCP App plugin for monitoring live context window usage, token usage, cache hit rate, cost estimation, and session transcripts.
+Antigravity MCP App plugin for monitoring live token usage, context window usage, cache hit rate, cost estimation, and session transcripts.
 
 ## Features
 
@@ -24,7 +24,7 @@ npm run build
 npm run install-plugin
 ```
 
-This builds the UI and server bundles and installs the plugin into `~/.gemini/config/plugins/context-monitor`.
+This builds the UI and server bundles and installs the plugin into `~/.gemini/config/plugins/token-monitor`.
 
 ## License
 

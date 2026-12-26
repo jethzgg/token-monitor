@@ -4,7 +4,7 @@ import path from 'node:path';
 import { Client } from '@modelcontextprotocol/sdk/client/index.js';
 import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js';
 import { afterEach, describe, expect, it } from 'vitest';
-import { APP_URI, createContextMonitorServer } from '../src/server/server.js';
+import { APP_URI, createTokenMonitorServer } from '../src/server/server.js';
 import { SettingsStore } from '../src/server/settingsStore.js';
 import { TranscriptParser } from '../src/server/transcriptParser.js';
 
@@ -61,11 +61,11 @@ async function setupServerWithFixtures() {
   const uiHtmlPath = path.join(root, 'index.html');
   await fs.writeFile(
     uiHtmlPath,
-    '<!doctype html><html><body>context-monitor-ui</body></html>',
+    '<!doctype html><html><body>token-monitor-ui</body></html>',
     'utf8'
   );
 
-  const server = createContextMonitorServer({
+  const server = createTokenMonitorServer({
     parser: new TranscriptParser(brainDir),
     settingsStore: new SettingsStore(dataDir),
     uiHtmlPath,
@@ -82,11 +82,11 @@ async function setupServerWithFixtures() {
 }
 
 describe('MCP server tools', () => {
-  it('resolves session prefix in open_context_monitor and omits unused summary', async () => {
+  it('resolves session prefix in open_token_monitor and omits unused summary', async () => {
     const { client, dataDir } = await setupServerWithFixtures();
 
     const res = await client.callTool({
-      name: 'open_context_monitor',
+      name: 'open_token_monitor',
       arguments: { sessionId: '1111aaaa' },
     });
 
@@ -145,14 +145,14 @@ describe('MCP server tools', () => {
     const res = await client.readResource({ uri: APP_URI });
     expect(res.contents[0].mimeType).toBe('text/html;profile=mcp-app');
     expect((res.contents[0] as { text: string }).text).toContain(
-      'context-monitor-ui'
+      'token-monitor-ui'
     );
   });
 
-  it('returns get_context_status overview without sessions array', async () => {
+  it('returns get_token_status overview without sessions array', async () => {
     const { client } = await setupServerWithFixtures();
     const res = await client.callTool({
-      name: 'get_context_status',
+      name: 'get_token_status',
       arguments: { range: 'all' },
     });
     const structured = res.structuredContent as {
@@ -351,7 +351,7 @@ describe('MCP server tools', () => {
     await fs.mkdir(emptyBrain, { recursive: true });
     await fs.writeFile(uiHtmlPath, '<html></html>', 'utf8');
 
-    const server = createContextMonitorServer({
+    const server = createTokenMonitorServer({
       parser: new TranscriptParser(emptyBrain),
       settingsStore: new SettingsStore(dataDir),
       uiHtmlPath,
@@ -364,7 +364,7 @@ describe('MCP server tools', () => {
     ]);
 
     const res = await client.callTool({
-      name: 'get_context_status',
+      name: 'get_token_status',
       arguments: {},
     });
     const text = (res.content as Array<{ text: string }>)[0].text;

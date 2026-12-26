@@ -159,15 +159,25 @@ describe('SettingsStore', () => {
     expect(resolveDataDir(['--data-dir=/tmp/x'])).toBe('/tmp/x');
     expect(resolveDataDir(['--data-dir', '/tmp/y'])).toBe('/tmp/y');
 
-    const prev = process.env.CONTEXT_MONITOR_DATA_DIR;
-    process.env.CONTEXT_MONITOR_DATA_DIR = '/tmp/env-dir';
+    const prevNew = process.env.TOKEN_MONITOR_DATA_DIR;
+    const prevOld = process.env.CONTEXT_MONITOR_DATA_DIR;
+    process.env.TOKEN_MONITOR_DATA_DIR = '/tmp/env-dir';
+    delete process.env.CONTEXT_MONITOR_DATA_DIR;
     try {
       expect(resolveDataDir([])).toBe('/tmp/env-dir');
+      delete process.env.TOKEN_MONITOR_DATA_DIR;
+      process.env.CONTEXT_MONITOR_DATA_DIR = '/tmp/legacy-env-dir';
+      expect(resolveDataDir([])).toBe('/tmp/legacy-env-dir');
     } finally {
-      if (prev === undefined) {
+      if (prevNew === undefined) {
+        delete process.env.TOKEN_MONITOR_DATA_DIR;
+      } else {
+        process.env.TOKEN_MONITOR_DATA_DIR = prevNew;
+      }
+      if (prevOld === undefined) {
         delete process.env.CONTEXT_MONITOR_DATA_DIR;
       } else {
-        process.env.CONTEXT_MONITOR_DATA_DIR = prev;
+        process.env.CONTEXT_MONITOR_DATA_DIR = prevOld;
       }
     }
   });

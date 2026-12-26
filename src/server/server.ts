@@ -20,9 +20,9 @@ import {
 } from './settingsStore.js';
 import type { TranscriptParser } from './transcriptParser.js';
 
-export const APP_URI = 'ui://context-monitor/app.html';
+export const APP_URI = 'ui://token-monitor/app.html';
 
-export interface ContextMonitorServerDeps {
+export interface TokenMonitorServerDeps {
   parser: TranscriptParser;
   settingsStore: SettingsStore;
   uiHtmlPath: string;
@@ -43,7 +43,7 @@ function resolveSession(
   return fallbackToLatest ? sessions[0] : undefined;
 }
 
-function formatContextStatusLines(
+function formatTokenStatusLines(
   target: SessionSummary | undefined,
   requestedId: string | undefined,
   overview: StatsOverview | undefined,
@@ -52,7 +52,7 @@ function formatContextStatusLines(
   const lines: string[] = [];
   if (target) {
     lines.push(
-      `### Context Status: \`${target.sessionId}\``,
+      `### Token Status: \`${target.sessionId}\``,
       `- **Model:** ${target.model} (${target.provider})`,
       `- **Context Window:** ${target.contextUsedTokens.toLocaleString()} / ${target.contextLimit.toLocaleString()} (**${target.contextPercent.toFixed(1)}%**, configured limit)`,
       `- **Total Tokens:** ${target.totalTokens.toLocaleString()}`,
@@ -146,11 +146,11 @@ function buildSessionRevisionKey(
 
 function registerUiResource(server: McpServer, uiHtmlPath: string): void {
   server.registerResource(
-    'Context Monitor UI',
+    'Token Monitor UI',
     APP_URI,
     {
       mimeType: 'text/html;profile=mcp-app',
-      description: 'Interactive Context & Token Monitor UI for Antigravity',
+      description: 'Interactive Token & Context Monitor UI for Antigravity',
       _meta: {
         ui: {
           prefersBorder: false,
@@ -178,11 +178,11 @@ function registerEntrypointTools(
   settingsStore: SettingsStore
 ): void {
   server.registerTool(
-    'open_context_monitor',
+    'open_token_monitor',
     {
-      title: 'Context',
+      title: 'Token Monitor',
       description:
-        'Open the Context Monitor side pane showing live token usage, context window %, cache hit rate, estimated cost, and raw transcript messages.',
+        'Open the Token Monitor side pane showing live token usage, context window %, cache hit rate, estimated cost, and raw transcript messages.',
       inputSchema: {
         sessionId: z.string().optional().describe('Optional session ID to inspect'),
       },
@@ -191,7 +191,7 @@ function registerEntrypointTools(
           resourceUri: APP_URI,
         },
         'com.google.antigravity/ui': {
-          entrypoints: [{ type: 'aux_pane', title: 'Context' }],
+          entrypoints: [{ type: 'aux_pane', title: 'Token Monitor' }],
         },
       },
     },
@@ -265,11 +265,11 @@ function registerStatusTool(
   settingsStore: SettingsStore
 ): void {
   server.registerTool(
-    'get_context_status',
+    'get_token_status',
     {
-      title: 'Get Context Status',
+      title: 'Get Token Status',
       description:
-        'Query current or specific session context window usage, token breakdown, cache hit rate, estimated cost, and overall statistics.',
+        'Query current or specific session token usage, context window usage, cache hit rate, estimated cost, and overall statistics.',
       inputSchema: {
         sessionId: z.string().optional().describe('Optional session ID (defaults to latest)'),
         range: z
@@ -304,7 +304,7 @@ function registerStatusTool(
             settings.customModels
           )
         : undefined;
-      const lines = formatContextStatusLines(target, sessionId, overview, range);
+      const lines = formatTokenStatusLines(target, sessionId, overview, range);
 
       return {
         content: [{ type: 'text', text: lines.join('\n') }],
@@ -575,14 +575,14 @@ function registerAppTools(
   );
 }
 
-export function createContextMonitorServer({
+export function createTokenMonitorServer({
   parser,
   settingsStore,
   uiHtmlPath,
-}: ContextMonitorServerDeps): McpServer {
+}: TokenMonitorServerDeps): McpServer {
   const server = new McpServer(
     {
-      name: 'context-monitor',
+      name: 'token-monitor',
       version: '1.0.0',
     },
     {

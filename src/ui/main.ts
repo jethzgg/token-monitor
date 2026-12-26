@@ -30,7 +30,7 @@ import { renderSettingsModal } from './views/settingsModal.js';
 import { renderStatsView } from './views/statsView.js';
 
 const state = createInitialState();
-const app = new App({ name: 'Context Monitor', version: '1.0.0' }, {});
+const app = new App({ name: 'Token Monitor', version: '1.0.0' }, {});
 let refreshTimer: number | null = null;
 let exportNoticeTimer: number | null = null;
 let topbarNoticeTimer: number | null = null;
@@ -715,7 +715,7 @@ async function bootstrap(): Promise<void> {
     await refreshData(true);
     restartTimer();
   } catch (err) {
-    console.error('context-monitor bootstrap failed:', err);
+    console.error('token-monitor bootstrap failed:', err);
     state.bootstrapped = true;
     state.loadError = t(state.settings.language).loadFailed;
     render();

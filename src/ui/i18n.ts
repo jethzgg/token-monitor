@@ -84,7 +84,7 @@ export interface I18nStrings {
 }
 
 const VI: I18nStrings = {
-  appTitle: 'Ngữ cảnh',
+  appTitle: 'Token Monitor',
   statsTitle: 'Thống kê Token',
   pause: 'Tạm dừng',
   resume: 'Tiếp tục',
@@ -169,7 +169,7 @@ const VI: I18nStrings = {
 };
 
 const EN: I18nStrings = {
-  appTitle: 'Context',
+  appTitle: 'Token Monitor',
   statsTitle: 'Token Statistics',
   pause: 'Pause',
   resume: 'Resume',
