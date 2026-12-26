@@ -64,7 +64,7 @@ export function accumulateModelTurn(
   existing.reasoningTokensEst += turnThinkEst;
   existing.estimatedCostUsd += turnCost;
   if (inTok > 0 || cacheTok > 0) {
-    existing.lastContextUsed = inTok + cacheTok;
+    existing.lastContextUsed = inTok + cacheTok + outTok;
   }
   const mInSide = existing.inputTokens + existing.cacheReadTokens;
   existing.cacheHitRate =
@@ -192,7 +192,8 @@ function applyWindowTurn(
     acc.latestContextLimit = rule.contextLimit;
   }
   if (turn.inputTokens > 0 || turn.cacheReadTokens > 0) {
-    acc.lastContextUsed = turn.inputTokens + turn.cacheReadTokens;
+    acc.lastContextUsed =
+      turn.inputTokens + turn.cacheReadTokens + turn.outputTokens;
   }
 
   accumulateModelTurn(

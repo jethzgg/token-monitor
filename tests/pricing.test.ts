@@ -20,38 +20,92 @@ describe('pricing', () => {
     expect(inferProvider('custom-model')).toBe('Other');
   });
 
-  it('keeps only the five allowed default models', () => {
+  it('keeps the expected default model list', () => {
     expect(DEFAULT_MODEL_RULES.map((rule) => rule.pattern)).toEqual([
       'gemini-4-neon',
       'gemini-4-carbon',
+      'gemini-4-argon',
       'gemini-4-hydrogen',
+      'gemini-helium',
+      'gemini-3.8-flash',
+      'gemini-3.6-flash',
+      'gemini-3.5-flash-lite',
+      'gemini-3.1-pro',
       'claude-opus-5-5',
       'claude-sonnet-5-5',
     ]);
   });
 
-  it('resolves the five supported default models and dotted Claude 5.5 variants', () => {
+  it('resolves supported default models including new Google models and dotted/hyphenated variants', () => {
     expect(resolveModelRule('gemini-4-neon-medium')).toMatchObject({
       pattern: 'gemini-4-neon',
-      contextLimit: 1_000_000,
+      contextLimit: 512_000,
       inputPer1M: 3.0,
       outputPer1M: 15.0,
       cacheReadPer1M: 0.15,
     });
     expect(resolveModelRule('gemini-4-carbon-medium')).toMatchObject({
       pattern: 'gemini-4-carbon',
-      contextLimit: 1_000_000,
+      contextLimit: 512_000,
+      inputPer1M: 4.0,
+      outputPer1M: 20.0,
+      cacheReadPer1M: 0.2,
+    });
+    expect(resolveModelRule('gemini-4-argon-high')).toMatchObject({
+      pattern: 'gemini-4-argon',
+      contextLimit: 512_000,
       inputPer1M: 4.0,
       outputPer1M: 20.0,
       cacheReadPer1M: 0.2,
     });
     expect(resolveModelRule('gemini-4-hydrogen-medium')).toMatchObject({
       pattern: 'gemini-4-hydrogen',
-      contextLimit: 1_000_000,
+      contextLimit: 512_000,
       inputPer1M: 1.5,
       outputPer1M: 7.5,
       cacheReadPer1M: 0.075,
     });
+    expect(resolveModelRule('gemini-helium-high')).toMatchObject({
+      pattern: 'gemini-helium',
+      contextLimit: 512_000,
+      inputPer1M: 1.5,
+      outputPer1M: 7.5,
+      cacheReadPer1M: 0.075,
+    });
+    expect(resolveModelRule('gemini-3.8-flash')).toMatchObject({
+      pattern: 'gemini-3.8-flash',
+      contextLimit: 1_048_576,
+      inputPer1M: 1.5,
+      outputPer1M: 7.5,
+      cacheReadPer1M: 0.15,
+    });
+    expect(resolveModelRule('gemini-3-8-flash').pattern).toBe('gemini-3.8-flash');
+    expect(resolveModelRule('gemini-3.6-flash')).toMatchObject({
+      pattern: 'gemini-3.6-flash',
+      contextLimit: 1_048_576,
+      inputPer1M: 1.5,
+      outputPer1M: 7.5,
+      cacheReadPer1M: 0.15,
+    });
+    expect(resolveModelRule('gemini-3-6-flash').pattern).toBe('gemini-3.6-flash');
+    expect(resolveModelRule('gemini-3.5-flash-lite')).toMatchObject({
+      pattern: 'gemini-3.5-flash-lite',
+      contextLimit: 1_048_576,
+      inputPer1M: 0.3,
+      outputPer1M: 2.5,
+      cacheReadPer1M: 0.03,
+    });
+    expect(resolveModelRule('gemini-3-5-flash-lite').pattern).toBe(
+      'gemini-3.5-flash-lite'
+    );
+    expect(resolveModelRule('gemini-3.1-pro-preview')).toMatchObject({
+      pattern: 'gemini-3.1-pro',
+      contextLimit: 1_048_576,
+      inputPer1M: 2.0,
+      outputPer1M: 12.0,
+      cacheReadPer1M: 0.2,
+    });
+    expect(resolveModelRule('gemini-3-1-pro').pattern).toBe('gemini-3.1-pro');
     expect(resolveModelRule('claude-opus-5-5-medium')).toMatchObject({
       pattern: 'claude-opus-5-5',
       contextLimit: 1_000_000,

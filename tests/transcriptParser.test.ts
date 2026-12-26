@@ -101,8 +101,8 @@ describe('TranscriptParser', () => {
     expect(s.outputTokens).toBe(500);
     expect(s.totalTokens).toBe(4500);
     expect(s.cacheHitRate).toBeCloseTo(75, 2);
-    expect(s.contextUsedTokens).toBe(4000);
-    expect(s.contextLimit).toBe(1_000_000);
+    expect(s.contextUsedTokens).toBe(4500);
+    expect(s.contextLimit).toBe(512_000);
     expect(s.reasoningTokensEst).toBe(10);
     expect(s.pricingFallback).toBe(false);
     expect('cacheWriteTokens' in s).toBe(false);
@@ -1093,9 +1093,9 @@ describe('TranscriptParser', () => {
 
     const ctxSess = today.sessions.find((s) => s.sessionId === 'sess-window-ctx');
     expect(ctxSess?.model).toBe('claude-sonnet-4');
-    expect(ctxSess?.contextUsedTokens).toBe(2000);
+    expect(ctxSess?.contextUsedTokens).toBe(2200);
     expect(ctxSess?.contextLimit).toBe(FALLBACK_MODEL_RULE.contextLimit);
-    expect(ctxSess?.contextPercent).toBeCloseTo(1.0, 4);
+    expect(ctxSess?.contextPercent).toBeCloseTo(1.1, 4);
 
     const userOnlySess = today.sessions.find(
       (s) => s.sessionId === 'sess-window-user-only'
@@ -1191,9 +1191,9 @@ describe('TranscriptParser', () => {
     expect(allSess.model).toBe('claude-sonnet-4');
     expect(todaySess.model).toBe('claude-sonnet-4');
     expect(todaySess.provider).toBe('Anthropic');
-    expect(todaySess.contextUsedTokens).toBe(4_000);
+    expect(todaySess.contextUsedTokens).toBe(4_100);
     expect(todaySess.contextLimit).toBe(FALLBACK_MODEL_RULE.contextLimit);
-    expect(todaySess.contextPercent).toBeCloseTo(2.0, 4);
+    expect(todaySess.contextPercent).toBeCloseTo(2.05, 4);
   });
 
   it('evicts cached session when transcript.jsonl is deleted while folder remains', async () => {
@@ -1697,5 +1697,44 @@ describe('TranscriptParser', () => {
     expect(json).not.toBeNull();
     const parsed = JSON.parse(json!.content) as { truncated?: boolean };
     expect(parsed.truncated).toBe(true);
+  });
+
+  it('preserves lastContextUsed when a later entry has output_tokens without input or cache tokens', async () => {
+    const brainDir = await fs.mkdtemp(path.join(os.tmpdir(), 'cm-brain-'));
+    tempDirs.push(brainDir);
+
+    const now = new Date(2026, 11, 3, 12, 0, 0);
+    await createFixtureSession(brainDir, 'sess-output-only', [
+      {
+        step_index: 0,
+        source: 'MODEL',
+        type: 'PLANNER_RESPONSE',
+        created_at: new Date(2026, 11, 3, 10, 0, 0).toISOString(),
+        model: 'gemini-4-neon-medium',
+        input_tokens: 5_000,
+        cache_read_tokens: 150_000,
+        output_tokens: 1_000,
+      },
+      {
+        step_index: 1,
+        source: 'MODEL',
+        type: 'PLANNER_RESPONSE',
+        created_at: new Date(2026, 11, 3, 10, 1, 0).toISOString(),
+        model: 'gemini-4-neon-medium',
+        input_tokens: 0,
+        cache_read_tokens: 0,
+        output_tokens: 200,
+      },
+    ]);
+
+    const parser = new TranscriptParser(brainDir);
+    const detail = await parser.parseSession('sess-output-only');
+    expect(detail?.summary.contextUsedTokens).toBe(156_000);
+    expect(detail?.summary.modelBreakdown[0].lastContextUsed).toBe(156_000);
+
+    const sessions = await parser.listSessions();
+    const today = parser.buildStatsOverview(sessions, 'today', now);
+    expect(today.sessions[0].contextUsedTokens).toBe(156_000);
+    expect(today.sessions[0].modelBreakdown[0].lastContextUsed).toBe(156_000);
   });
 });

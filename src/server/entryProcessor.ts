@@ -198,7 +198,7 @@ export function processTranscriptEntry(
     acc.outputTokens += outTok;
     acc.cacheReadTokens += cacheTok;
     if (inTok > 0 || cacheTok > 0) {
-      acc.lastContextUsed = inTok + cacheTok;
+      acc.lastContextUsed = inTok + cacheTok + outTok;
     }
     acc.estimatedCostUsd += turnCost;
 

@@ -1,28 +1,74 @@
 import type { ModelPricingRule } from '../shared/types.js';
 
-// shortcut: prices are maintainer-set, not linked to a vendor page; add the source URL per model when published.
 export const DEFAULT_MODEL_RULES: ModelPricingRule[] = [
+  // Google Gemini pricing: https://ai.google.dev/gemini-api/docs/pricing
+  // Antigravity caps first-party Gemini models at 512,000 tokens (native API window is 1,048,576).
   {
     pattern: 'gemini-4-neon',
-    contextLimit: 1_000_000,
+    contextLimit: 512_000,
     inputPer1M: 3.0,
     outputPer1M: 15.0,
     cacheReadPer1M: 0.15,
   },
   {
     pattern: 'gemini-4-carbon',
-    contextLimit: 1_000_000,
+    contextLimit: 512_000,
+    inputPer1M: 4.0,
+    outputPer1M: 20.0,
+    cacheReadPer1M: 0.2,
+  },
+  {
+    pattern: 'gemini-4-argon',
+    contextLimit: 512_000,
     inputPer1M: 4.0,
     outputPer1M: 20.0,
     cacheReadPer1M: 0.2,
   },
   {
     pattern: 'gemini-4-hydrogen',
-    contextLimit: 1_000_000,
+    contextLimit: 512_000,
     inputPer1M: 1.5,
     outputPer1M: 7.5,
     cacheReadPer1M: 0.075,
   },
+  {
+    pattern: 'gemini-helium',
+    contextLimit: 512_000,
+    inputPer1M: 1.5,
+    outputPer1M: 7.5,
+    cacheReadPer1M: 0.075,
+  },
+  // shortcut: gemini-3.8-flash and gemini-3.6-flash use standard rates effective Jan 1, 2027 (intro rates through Dec 31, 2026 are 50% off: $0.75 / $3.75 / $0.075).
+  {
+    pattern: 'gemini-3.8-flash',
+    contextLimit: 1_048_576,
+    inputPer1M: 1.5,
+    outputPer1M: 7.5,
+    cacheReadPer1M: 0.15,
+  },
+  {
+    pattern: 'gemini-3.6-flash',
+    contextLimit: 1_048_576,
+    inputPer1M: 1.5,
+    outputPer1M: 7.5,
+    cacheReadPer1M: 0.15,
+  },
+  {
+    pattern: 'gemini-3.5-flash-lite',
+    contextLimit: 1_048_576,
+    inputPer1M: 0.3,
+    outputPer1M: 2.5,
+    cacheReadPer1M: 0.03,
+  },
+  // shortcut: flat-rate rule schema uses the <=200k prompt tier for gemini-3.1-pro (>200k prompts are billed at $4 / $18 / $0.40).
+  {
+    pattern: 'gemini-3.1-pro',
+    contextLimit: 1_048_576,
+    inputPer1M: 2.0,
+    outputPer1M: 12.0,
+    cacheReadPer1M: 0.2,
+  },
+  // shortcut: Claude 5.5 prices are maintainer-set, not linked to a vendor page; add the source URL per model when published.
   {
     pattern: 'claude-opus-5-5',
     contextLimit: 1_000_000,
